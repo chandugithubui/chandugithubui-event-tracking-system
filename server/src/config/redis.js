@@ -1,12 +1,8 @@
 const { createClient } = require("redis");
+require("dotenv").config();
 
 const client = createClient({
-  username: process.env.REDIS_USERNAME,
-  password: process.env.REDIS_PASSWORD,
-  socket: {
-    host: process.env.REDIS_HOST,
-    port: process.env.REDIS_PORT
-  }
+  url: process.env.REDIS_URL
 });
 
 client.on("error", (err) => {
