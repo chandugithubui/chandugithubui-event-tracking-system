@@ -131,6 +131,55 @@ function App() {
     }
   };
 
+  // Track genuine user scroll activity
+  useEffect(() => {
+    const sentMilestones = new Set();
+
+    const handleScroll = () => {
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      if (scrollableHeight <= 0) return;
+
+      const scrollPercentage = Math.round(
+        (window.scrollY / scrollableHeight) * 100
+      );
+
+      const milestones = [25, 50, 75, 100];
+
+      milestones.forEach((milestone) => {
+        if (
+          scrollPercentage >= milestone &&
+          !sentMilestones.has(milestone)
+        ) {
+          sentMilestones.add(milestone);
+
+          fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "scroll",
+              metadata: {
+                page: window.location.pathname,
+                scrollPercentage: milestone,
+              },
+            }),
+          }).catch((error) => {
+            console.error("Scroll event submission failed:", error);
+          });
+        }
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   useEffect(() => {
     fetchEvents();
   }, [fetchEvents]);
@@ -526,7 +575,7 @@ function App() {
             <Icon name="layers" size={25} />
           </div>
           <div>
-            <strong>Event Tracking System</strong>
+            <strong>EventFlow</strong>
             <p>Track, process and analyze user events in real time.</p>
           </div>
         </div>
