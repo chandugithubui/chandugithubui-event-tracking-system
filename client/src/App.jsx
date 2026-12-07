@@ -4,7 +4,11 @@ import { ToastContainer, toast } from "react-toastify";
 import "./App.css";
 import LiveMonitor from "./LiveMonitor";
 
-const API_URL = "http://localhost:5000/api/events";
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api/events";
+
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
 
 function Icon({ name, size = 21 }) {
   const common = {
@@ -133,7 +137,7 @@ function App() {
 
   // Global Socket.IO connection for real-time event updates
   useEffect(() => {
-    const socket = io("http://localhost:5000");
+    const socket = io(SOCKET_URL);
 
     socket.on("connect", () => {
       console.log("Socket.IO connected:", socket.id);
